@@ -1,0 +1,52 @@
+[
+  {
+    "round": 1,
+    "raw_data_shared": false,
+    "weights_shared": true
+  },
+  {
+    "round": 2,
+    "raw_data_shared": false,
+    "weights_shared": true
+  },
+  {
+    "round": 3,
+    "raw_data_shared": false,
+    "weights_shared": true
+  },
+  {
+    "round": 4,
+    "raw_data_shared": false,
+    "weights_shared": true
+  },
+  {
+    "round": 5,
+    "raw_data_shared": false,
+    "weights_shared": true
+  },
+  {
+    "round": 6,
+    "raw_data_shared": false,
+    "weights_shared": true
+  },
+  {
+    "round": 7,
+    "raw_data_shared": false,
+    "weights_shared": true
+  },
+  {
+    "round": 8,
+    "raw_data_shared": false,
+    "weights_shared": true
+  },
+  {
+    "round": 9,
+    "raw_data_shared": false,
+    "weights_shared": true
+  },
+  {
+    "round": 10,
+    "raw_data_shared": false,
+    "weights_shared": true
+  }
+]

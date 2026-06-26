@@ -1,0 +1,230 @@
+[
+  {
+    "device_id": "Traffic_Camera_12",
+    "attack": "DoS",
+    "confidence": 0.62,
+    "timestamp": "2026-06-23 10:05:00"
+  },
+  {
+    "device_id": "Smart_Meter_08",
+    "attack": "DoS",
+    "confidence": 0.56,
+    "timestamp": "2026-06-23 10:08:00"
+  },
+  {
+    "device_id": "Parking_Sensor_16",
+    "attack": "DDoS",
+    "confidence": 0.67,
+    "timestamp": "2026-06-23 10:14:00"
+  },
+  {
+    "device_id": "Traffic_Camera_12",
+    "attack": "Botnet",
+    "confidence": 0.51,
+    "timestamp": "2026-06-23 10:17:00"
+  },
+  {
+    "device_id": "Smart_Meter_08",
+    "attack": "Reconnaissance",
+    "confidence": 0.54,
+    "timestamp": "2026-06-23 10:20:00"
+  },
+  {
+    "device_id": "Healthcare_Sensor_05",
+    "attack": "Reconnaissance",
+    "confidence": 0.66,
+    "timestamp": "2026-06-23 10:23:00"
+  },
+  {
+    "device_id": "Healthcare_Sensor_05",
+    "attack": "DoS",
+    "confidence": 0.66,
+    "timestamp": "2026-06-23 10:35:00"
+  },
+  {
+    "device_id": "Parking_Sensor_16",
+    "attack": "Spoofing",
+    "confidence": 0.84,
+    "timestamp": "2026-06-23 10:38:00"
+  },
+  {
+    "device_id": "Smart_Meter_08",
+    "attack": "DoS",
+    "confidence": 0.69,
+    "timestamp": "2026-06-23 10:44:00"
+  },
+  {
+    "device_id": "Healthcare_Sensor_05",
+    "attack": "DoS",
+    "confidence": 0.57,
+    "timestamp": "2026-06-23 10:47:00"
+  },
+  {
+    "device_id": "Parking_Sensor_16",
+    "attack": "Botnet",
+    "confidence": 0.46,
+    "timestamp": "2026-06-23 10:50:00"
+  },
+  {
+    "device_id": "Traffic_Camera_12",
+    "attack": "DDoS",
+    "confidence": 0.65,
+    "timestamp": "2026-06-23 10:53:00"
+  },
+  {
+    "device_id": "Smart_Meter_08",
+    "attack": "DoS",
+    "confidence": 0.61,
+    "timestamp": "2026-06-23 10:56:00"
+  },
+  {
+    "device_id": "Healthcare_Sensor_05",
+    "attack": "Reconnaissance",
+    "confidence": 0.58,
+    "timestamp": "2026-06-23 10:59:00"
+  },
+  {
+    "device_id": "Traffic_Camera_12",
+    "attack": "DoS",
+    "confidence": 0.49,
+    "timestamp": "2026-06-23 11:05:00"
+  },
+  {
+    "device_id": "Healthcare_Sensor_05",
+    "attack": "Reconnaissance",
+    "confidence": 0.67,
+    "timestamp": "2026-06-23 11:11:00"
+  },
+  {
+    "device_id": "Parking_Sensor_16",
+    "attack": "Botnet",
+    "confidence": 0.62,
+    "timestamp": "2026-06-23 11:14:00"
+  },
+  {
+    "device_id": "Traffic_Camera_12",
+    "attack": "DDoS",
+    "confidence": 0.47,
+    "timestamp": "2026-06-23 11:17:00"
+  },
+  {
+    "device_id": "Healthcare_Sensor_05",
+    "attack": "Reconnaissance",
+    "confidence": 0.64,
+    "timestamp": "2026-06-23 11:23:00"
+  },
+  {
+    "device_id": "Parking_Sensor_16",
+    "attack": "Spoofing",
+    "confidence": 0.95,
+    "timestamp": "2026-06-23 11:26:00"
+  },
+  {
+    "device_id": "Smart_Meter_08",
+    "attack": "Spoofing",
+    "confidence": 0.81,
+    "timestamp": "2026-06-23 11:32:00"
+  },
+  {
+    "device_id": "Healthcare_Sensor_05",
+    "attack": "Reconnaissance",
+    "confidence": 0.64,
+    "timestamp": "2026-06-23 11:35:00"
+  },
+  {
+    "device_id": "Traffic_Camera_12",
+    "attack": "Spoofing",
+    "confidence": 0.95,
+    "timestamp": "2026-06-23 11:41:00"
+  },
+  {
+    "device_id": "Healthcare_Sensor_05",
+    "attack": "DDoS",
+    "confidence": 0.6,
+    "timestamp": "2026-06-23 11:47:00"
+  },
+  {
+    "device_id": "Parking_Sensor_16",
+    "attack": "DoS",
+    "confidence": 0.59,
+    "timestamp": "2026-06-23 11:50:00"
+  },
+  {
+    "device_id": "Traffic_Camera_12",
+    "attack": "DDoS",
+    "confidence": 0.66,
+    "timestamp": "2026-06-23 11:53:00"
+  },
+  {
+    "device_id": "Smart_Meter_08",
+    "attack": "Reconnaissance",
+    "confidence": 0.61,
+    "timestamp": "2026-06-23 11:56:00"
+  },
+  {
+    "device_id": "Healthcare_Sensor_05",
+    "attack": "DDoS",
+    "confidence": 0.56,
+    "timestamp": "2026-06-23 11:59:00"
+  },
+  {
+    "device_id": "Parking_Sensor_16",
+    "attack": "Reconnaissance",
+    "confidence": 0.64,
+    "timestamp": "2026-06-23 12:02:00"
+  },
+  {
+    "device_id": "Traffic_Camera_12",
+    "attack": "Botnet",
+    "confidence": 0.64,
+    "timestamp": "2026-06-23 12:05:00"
+  },
+  {
+    "device_id": "Smart_Meter_08",
+    "attack": "DDoS",
+    "confidence": 0.51,
+    "timestamp": "2026-06-23 12:08:00"
+  },
+  {
+    "device_id": "Healthcare_Sensor_05",
+    "attack": "DoS",
+    "confidence": 0.63,
+    "timestamp": "2026-06-23 12:11:00"
+  },
+  {
+    "device_id": "Parking_Sensor_16",
+    "attack": "DoS",
+    "confidence": 0.58,
+    "timestamp": "2026-06-23 12:14:00"
+  },
+  {
+    "device_id": "Traffic_Camera_12",
+    "attack": "Reconnaissance",
+    "confidence": 0.6,
+    "timestamp": "2026-06-23 12:17:00"
+  },
+  {
+    "device_id": "Smart_Meter_08",
+    "attack": "DoS",
+    "confidence": 0.68,
+    "timestamp": "2026-06-23 12:20:00"
+  },
+  {
+    "device_id": "Parking_Sensor_16",
+    "attack": "DoS",
+    "confidence": 0.68,
+    "timestamp": "2026-06-23 12:26:00"
+  },
+  {
+    "device_id": "Traffic_Camera_12",
+    "attack": "Reconnaissance",
+    "confidence": 0.54,
+    "timestamp": "2026-06-23 12:29:00"
+  },
+  {
+    "device_id": "Smart_Meter_08",
+    "attack": "DoS",
+    "confidence": 0.63,
+    "timestamp": "2026-06-23 12:32:00"
+  }
+]

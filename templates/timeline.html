@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Timeline</title>
+</head>
+<body>
+
+<h1>Attack Timeline</h1>
+
+{% for a in attacks %}
+
+<div style="border:1px solid black; margin:10px; padding:10px;">
+    <p><b>Time:</b> {{ a["timestamp"] }}</p>
+    <p><b>Device:</b> {{ a["device_id"] }}</p>
+    <p><b>Attack:</b> {{ a["attack_type"] }}</p>
+    <p><b>Confidence:</b> {{ a["confidence"] }}</p>
+</div>
+
+{% endfor %}
+
+</body>
+</html>
