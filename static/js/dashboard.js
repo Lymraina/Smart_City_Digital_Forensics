@@ -1,265 +1,352 @@
-let attackHistory = [];
+﻿const state = {
+    devices: [],
+    logs: [],
+    selectedDeviceId: null,
+    chart: null
+};
 
-const chart = new Chart(document.getElementById("attackChart"), {
+const deviceIcons = {
+    Device_1: "📷",
+    Device_2: "⚡",
+    Device_3: "🏥",
+    Device_4: "🅿️",
+    Device_5: "💡"
+};
+
+const elements = {
+    deviceCards: document.getElementById("deviceCards"),
+    cityMap: document.getElementById("cityMap"),
+    deviceDetails: document.getElementById("deviceDetails"),
+    searchBox: document.getElementById("searchBox"),
+    logsBody: document.getElementById("logs"),
+    statusBanner: document.getElementById("statusBanner"),
+    statusBadge: document.getElementById("statusBadge"),
+    statusTitle: document.getElementById("statusTitle"),
+    statusSubtitle: document.getElementById("statusSubtitle"),
+    totalDevices: document.getElementById("totalDevices"),
+    activeAlerts: document.getElementById("activeAlertsCard"),
+    casesToday: document.getElementById("casesTodayCard"),
+    blockchainCount: document.getElementById("blockchainCountCard"),
+    themeToggle: document.getElementById("themeToggle")
+};
+
+const statusState = [
+    { min: 0, label: "NORMAL OPERATION", badge: "NORMAL", subtitle: "All devices are operating within expected parameters.", className: "status-card" },
+    { min: 1, max: 2, label: "SUSPICIOUS ACTIVITY", badge: "SUSPICIOUS", subtitle: "Minor anomalies detected. Monitoring closely.", className: "status-card status-suspicious" },
+    { min: 3, max: 4, label: "UNDER INVESTIGATION", badge: "INVESTIGATION", subtitle: "Multiple alerts active. Incident response engaged.", className: "status-card status-investigation" },
+    { min: 5, label: "ATTACK DETECTED", badge: "ALERT", subtitle: "Critical threat activity identified. Immediate action required.", className: "status-card status-alert" }
+];
+
+const chartConfig = {
     type: "line",
     data: {
         labels: [],
         datasets: [{
-            label: "Active Attacks",
+            label: "Network Threat Score",
             data: [],
-            borderWidth: 3,
-            tension: 0.3,
-            fill: false
+            borderColor: "#60a5fa",
+            backgroundColor: "rgba(96, 165, 250, 0.18)",
+            tension: 0.35,
+            fill: true,
+            pointRadius: 2,
+            borderWidth: 3
         }]
     },
     options: {
         responsive: true,
-        animation: false,
+        maintainAspectRatio: false,
         scales: {
+            x: { grid: { display: false }, ticks: { color: "#94a3b8" } },
             y: {
                 beginAtZero: true,
-                suggestedMax: 5
+                suggestedMax: 1,
+                ticks: { stepSize: 1, callback: value => value === 1 ? "Attack" : "Benign", color: "#94a3b8" },
+                grid: { color: "rgba(148, 163, 184, 0.12)" }
             }
-        }
+        },
+        plugins: { legend: { display: false } },
+        interaction: { intersect: false, mode: "index" }
     }
-});
+};
 
-async function loadDashboard() {
+const getStatusMeta = activeAlerts => statusState.find(state => state.max !== undefined
+    ? activeAlerts >= state.min && activeAlerts <= state.max
+    : activeAlerts >= state.min) || statusState[0];
 
-    // ---------------- DEVICES ----------------
+const getRiskClass = risk => risk === "LOW" ? "risk-low" : risk === "MEDIUM" ? "risk-medium" : risk === "HIGH" ? "risk-high" : "risk-critical";
+const getStatusClass = status => status === "ONLINE" ? "badge-online" : "badge-attack";
 
-    const deviceResponse = await fetch("/devices");
-    const devices = await deviceResponse.json();
+const createDeviceCard = device => {
+    const cpuWidth = Math.min(100, Math.max(5, device.cpu));
+    const networkWidth = Math.min(100, Math.max(10, Math.round((device.network / 140) * 100)));
+    const selectedClass = state.selectedDeviceId === device.device_id ? "selected-card" : "";
+    return `
+        <article class="device-card ${selectedClass}" data-device-id="${device.device_id}">
+            <div class="device-card-top">
+                <div class="device-info">
+                    <span class="device-icon">${deviceIcons[device.device_id] || "💠"}</span>
+                    <div>
+                        <div class="device-name">${device.name}</div>
+                        <div class="device-meta">
+                            <span class="${getStatusClass(device.status)}">${device.status}</span>
+                            <span class="${getRiskClass(device.risk)}">${device.risk}</span>
+                        </div>
+                    </div>
+                </div>
+                <span class="badge badge-online">${device.device_id}</span>
+            </div>
+            <div class="detail-row">
+                <div class="detail-label">Location</div>
+                <div class="detail-value">${device.location}</div>
+            </div>
+            <div class="progress-row">
+                <div class="progress-label"><span>CPU</span><span>${device.cpu}%</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${cpuWidth}%"></div></div>
+            </div>
+            <div class="progress-row">
+                <div class="progress-label"><span>Network</span><span>${device.network} Mbps</span></div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${networkWidth}%"></div></div>
+            </div>
+        </article>
+    `;
+};
 
-    const grid = document.getElementById("devicesGrid");
-    grid.innerHTML = "";
+const createMapNode = device => {
+    const mapAlert = device.status === "UNDER ATTACK" ? "map-alert" : "";
+    const selectedClass = state.selectedDeviceId === device.device_id ? "selected-node" : "";
+    return `
+        <button type="button" class="map-node ${mapAlert} ${selectedClass}" data-device-id="${device.device_id}">
+            <span class="map-node-icon">${deviceIcons[device.device_id] || "💠"}</span>
+            <span class="map-node-title">${device.name}</span>
+            <span class="map-node-subtitle">${device.location}</span>
+        </button>
+    `;
+};
 
-    let activeAlerts = 0;
-
-    devices.forEach(device => {
-
-        if (device.status === "UNDER ATTACK")
-            activeAlerts++;
-
-        grid.innerHTML += `
-        <div class="device-card"
-        onclick='showDevicePopup(${JSON.stringify(device)})'>
-
-            <h3>${device.name}</h3>
-
-            <p><b>Device ID:</b> ${device.device_id}</p>
-
-            <p><b>Location:</b> ${device.location}</p>
-
-            <p>
-            <b>Status:</b>
-
-            <span class="badge ${
-                device.status === "ONLINE"
-                    ? "badge-online"
-                    : "badge-attack"
-            }">
-
-            ${device.status}
-
-            </span>
-
-            </p>
-
-            <p>
-
-            <b>Risk:</b>
-
-            <span class="${
-                device.risk === "LOW"
-                    ? "risk-low"
-                    : device.risk === "MEDIUM"
-                    ? "risk-medium"
-                    : device.risk === "HIGH"
-                    ? "risk-high"
-                    : "risk-critical"
-            }">
-
-            ${device.risk}
-
-            </span>
-
-            </p>
-
-            <p><b>CPU:</b> ${device.cpu}%</p>
-
-            <p><b>Network:</b> ${device.network} Mbps</p>
-
-        </div>
-        `;
-
-        // ---------- Smart City Map ----------
-
-        let node = document.getElementById(device.device_id);
-
-        if (node) {
-
-            if (device.status === "UNDER ATTACK")
-                node.classList.add("attack");
-            else
-                node.classList.remove("attack");
-        }
-
+const renderDeviceCards = () => {
+    elements.deviceCards.innerHTML = state.devices.map(createDeviceCard).join("");
+    document.querySelectorAll(".device-card").forEach(card => {
+        card.addEventListener("click", () => {
+            const id = card.dataset.deviceId;
+            const device = state.devices.find(item => item.device_id === id);
+            if (device) showDetails(device);
+        });
     });
+};
 
-    document.getElementById("totalDevices").innerText = devices.length;
-    document.getElementById("activeAlerts").innerText = activeAlerts;
+const renderMapNodes = () => {
+    elements.cityMap.innerHTML = state.devices.map(createMapNode).join("");
+    document.querySelectorAll(".map-node").forEach(node => {
+        node.addEventListener("click", () => {
+            const id = node.dataset.deviceId;
+            const device = state.devices.find(item => item.device_id === id);
+            if (device) showDetails(device);
+        });
+    });
+};
 
-    // ---------------- SYSTEM STATUS ----------------
+const setSelectedDevice = deviceId => {
+    state.selectedDeviceId = deviceId;
+    document.querySelectorAll(".device-card").forEach(card => card.classList.toggle("selected-card", card.dataset.deviceId === deviceId));
+    document.querySelectorAll(".map-node").forEach(node => node.classList.toggle("selected-node", node.dataset.deviceId === deviceId));
+};
 
-    const status = document.getElementById("systemStatus");
-    const banner = document.getElementById("alertBanner");
+const updateStatusBanner = activeAlerts => {
+    const meta = getStatusMeta(activeAlerts);
+    elements.statusBanner.className = meta.className;
+    elements.statusBadge.textContent = meta.badge;
+    elements.statusTitle.textContent = meta.label;
+    elements.statusSubtitle.textContent = meta.subtitle;
+};
 
-    if (activeAlerts === 0) {
+const renderStats = () => {
+    const activeAlerts = state.devices.filter(device => device.status === "UNDER ATTACK").length;
+    const cases = state.logs.length;
+    elements.totalDevices.textContent = state.devices.length;
+    elements.activeAlerts.textContent = activeAlerts;
+    elements.casesToday.textContent = cases;
+    elements.blockchainCount.textContent = cases;
+    updateStatusBanner(activeAlerts);
+};
 
-        status.className = "status normal";
-        status.innerHTML = "NORMAL OPERATION";
-
-        banner.classList.add("hidden");
-
-    }
-
-    else if (activeAlerts <= 2) {
-
-        status.className = "status attack";
-        status.innerHTML = "SUSPICIOUS ACTIVITY";
-
-        banner.classList.remove("hidden");
-
-    }
-
-    else {
-
-        status.className = "status attack";
-        status.innerHTML = "ATTACK DETECTED";
-
-        banner.classList.remove("hidden");
-
-    }
-
-    // ---------------- INCIDENT ----------------
-
-    const incidentResponse = await fetch("/incident");
-    const incident = await incidentResponse.json();
-
-    const incidentDiv = document.getElementById("incident");
-
-    if (incident.case_id) {
-
-        incidentDiv.innerHTML = `
-            <p><b>Case ID:</b> ${incident.case_id}</p>
-            <p><b>Device:</b> ${incident.device_id}</p>
-            <p><b>Attack:</b> ${incident.attack_type}</p>
-            <p><b>Severity:</b> ${incident.severity}</p>
-            <p><b>Confidence:</b> ${incident.confidence}%</p>
-            <p><b>Status:</b> ${incident.status}</p>
-            <p><b>Recommendation:</b> ${incident.recommendation}</p>
-            <p><b>Timestamp:</b> ${incident.timestamp}</p>
-            <p><b>Blockchain:</b> ${incident.block_hash.substring(0,20)}...</p>
-        `;
-
-    } else {
-
-        incidentDiv.innerHTML = "No active incident.";
-
-    }
-
-    // ---------------- LOGS ----------------
-
-    const logsResponse = await fetch("/data");
-    const logs = await logsResponse.json();
-
-    const tbody = document.getElementById("logs");
-    tbody.innerHTML = "";
-
-    logs.forEach(log => {
-
-        tbody.innerHTML += `
+const renderLogs = () => {
+    elements.logsBody.innerHTML = state.logs.map(log => `
         <tr>
-
             <td>${log.device_id}</td>
-
             <td>${log.attack_type}</td>
-
             <td>${log.confidence}%</td>
-
             <td>${log.timestamp}</td>
-
             <td>${log.block_hash}</td>
-
         </tr>
-        `;
+    `).join("");
+    filterLogs();
+};
 
+const renderTimeline = () => {
+    const timelineData = state.logs.slice(-20).map(log => ({
+        label: log.timestamp.split(" ")[1] || log.timestamp,
+        value: log.attack_type.toLowerCase() === "benign" ? 0 : 1
+    }));
+    state.chart.data.labels = timelineData.map(item => item.label);
+    state.chart.data.datasets[0].data = timelineData.map(item => item.value);
+    state.chart.update();
+};
+
+const filterLogs = () => {
+    const query = elements.searchBox.value.trim().toLowerCase();
+    document.querySelectorAll("#logs tr").forEach(row => {
+        const deviceText = row.cells[0].textContent.toLowerCase();
+        const attackText = row.cells[1].textContent.toLowerCase();
+        row.style.display = deviceText.includes(query) || attackText.includes(query) ? "" : "none";
     });
+};
 
-    document.getElementById("casesToday").innerText = logs.length;
-    document.getElementById("blockchainCount").innerText = logs.length;
+const renderInvestigationEmpty = device => {
+    elements.deviceDetails.innerHTML = `
+        <div class="empty-state">
+            <p>Loading forensic details for <strong>${device.name}</strong>...</p>
+        </div>
+    `;
+};
 
-    // ---------------- TIMELINE ----------------
+const renderInvestigationDetails = (device, incident) => {
+    const incidentExists = incident && incident.case_id;
+    const incidentDetails = incidentExists ? `
+        <div class="detail-card">
+            <div class="detail-row">
+                <span class="detail-label">Latest Attack</span>
+                <span class="detail-value">${incident.attack_type}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Confidence</span>
+                <span class="detail-value">${incident.confidence}%</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Blockchain Hash</span>
+                <span class="detail-value">${incident.block_hash}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Recommendation</span>
+                <span class="detail-value">${incident.recommendation}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Timestamp</span>
+                <span class="detail-value">${incident.timestamp}</span>
+            </div>
+        </div>
+        <div class="action-group">
+            <a href="/download-evidence/${device.device_id}" class="action-btn primary">⬇ Download Blockchain Evidence</a>
+            <a href="/download-report" class="action-btn secondary">📄 Generate PDF Report</a>
+        </div>
+    ` : `
+        <div class="detail-card">
+            <div class="detail-row">
+                <span class="detail-value">No incident data is available for this device yet.</span>
+            </div>
+        </div>
+        <div class="action-group">
+            <button class="action-btn secondary disabled">No evidence available</button>
+        </div>
+    `;
 
-    attackHistory.push(activeAlerts);
+    elements.deviceDetails.innerHTML = `
+        <div class="detail-card">
+            <div class="detail-row">
+                <span class="detail-label">Device Name</span>
+                <span class="detail-value">${device.name}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Device ID</span>
+                <span class="detail-value">${device.device_id}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Location</span>
+                <span class="detail-value">${device.location}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Status</span>
+                <span class="detail-value">${device.status}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Risk Level</span>
+                <span class="detail-value">${device.risk}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">CPU Usage</span>
+                <span class="detail-value">${device.cpu}%</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Network Usage</span>
+                <span class="detail-value">${device.network} Mbps</span>
+            </div>
+        </div>
+        ${incidentDetails}
+    `;
+};
 
-    if (attackHistory.length > 20)
-        attackHistory.shift();
+const showDetails = async device => {
+    setSelectedDevice(device.device_id);
+    renderInvestigationEmpty(device);
+    const panel = document.getElementById("investigationPanel");
+    if (panel) panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    const response = await fetch(`/device/${device.device_id}`);
+    const incident = await response.json();
+    renderInvestigationDetails(device, incident);
+};
 
-    chart.data.labels = attackHistory.map((_, i) => i + 1);
-    chart.data.datasets[0].data = attackHistory;
-    chart.update();
+const initializeTheme = () => {
+    const themeToggle = document.getElementById("themeToggle");
+    if (!themeToggle) return;
 
-}
+    const setButtonText = isDark => {
+        themeToggle.innerHTML = isDark ? "☀ Light Mode" : "🌙 Dark Mode";
+    };
 
-loadDashboard();
+    const applyTheme = isDark => {
+        document.body.classList.toggle("dark", isDark);
+        setButtonText(isDark);
+    };
 
-setInterval(loadDashboard, 3000);
-function filterLogs(){
+    applyTheme(localStorage.getItem("theme") === "dark");
 
-    let input = document.getElementById("searchBox").value.toLowerCase();
-
-    let rows = document.querySelectorAll("#logs tr");
-
-    rows.forEach(row=>{
-
-        let device = row.cells[0].innerText.toLowerCase();
-
-        row.style.display =
-            device.includes(input)
-            ? ""
-            : "none";
-
+    themeToggle.addEventListener("click", () => {
+        const isDark = !document.body.classList.contains("dark");
+        applyTheme(isDark);
+        localStorage.setItem("theme", isDark ? "dark" : "light");
     });
+};
 
-}
-function showDevicePopup(device){
+const initializeChart = () => {
+    const chartCanvas = document.getElementById("attackChart");
+    state.chart = new Chart(chartCanvas, chartConfig);
+};
 
-document.getElementById("devicePopup").classList.remove("hidden");
+const refreshDashboard = async () => {
+    const [devicesResponse, logsResponse] = await Promise.all([fetch("/devices"), fetch("/data")]);
+    state.devices = await devicesResponse.json();
+    state.logs = await logsResponse.json();
+    renderStats();
+    renderDeviceCards();
+    renderMapNodes();
+    renderTimeline();
+    renderLogs();
+    if (state.selectedDeviceId) {
+        const selectedDevice = state.devices.find(device => device.device_id === state.selectedDeviceId);
+        if (selectedDevice) setSelectedDevice(selectedDevice.device_id);
+    }
+};
 
-document.getElementById("popupTitle").innerHTML=device.name;
+const initializeSearch = () => {
+    elements.searchBox.addEventListener("input", filterLogs);
+};
 
-document.getElementById("popupBody").innerHTML=`
+const initDashboard = () => {
+    initializeTheme();
+    initializeChart();
+    initializeSearch();
+    refreshDashboard();
+    setInterval(refreshDashboard, 5000);
+};
 
-<b>Device ID:</b> ${device.device_id}<br><br>
+document.addEventListener("DOMContentLoaded", initDashboard);
 
-<b>Location:</b> ${device.location}<br><br>
-
-<b>Status:</b> ${device.status}<br><br>
-
-<b>Risk:</b> ${device.risk}<br><br>
-
-<b>CPU:</b> ${device.cpu}%<br><br>
-
-<b>Network:</b> ${device.network} Mbps
-
-`;
-
-}
-
-function closePopup(){
-
-document.getElementById("devicePopup").classList.add("hidden");
-
-}

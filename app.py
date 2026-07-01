@@ -1,9 +1,12 @@
-from flask import Flask, render_template, jsonify,send_file
+from flask import Flask, render_template, jsonify, send_file
+import json
+import os
 from backend.forensics.incident import create_incident
 from backend.database.db import (
     fetch_attacks,
     fetch_latest_incident,
     fetch_device_status,
+    fetch_device_incident,
     init_db
 )
 from backend.reports.report_generator import generate_report
@@ -86,6 +89,51 @@ def incident():
     )
 
     return jsonify(incident)
+
+@app.route("/device/<device_id>")
+def device_incident(device_id):
+    row = fetch_device_incident(device_id)
+    if row is None:
+        return jsonify({})
+
+    incident = {
+        "case_id": row[0],
+        "device_id": row[1],
+        "attack_type": row[2],
+        "confidence": row[3],
+        "severity": row[4],
+        "status": row[5],
+        "recommendation": row[6],
+        "timestamp": row[7],
+        "block_hash": row[8]
+    }
+    return jsonify(incident)
+
+@app.route("/download-evidence/<device_id>")
+def download_evidence(device_id):
+    row = fetch_device_incident(device_id)
+    if row is None:
+        return "No evidence found."
+
+    evidence = {
+        "case_id": row[0],
+        "device_id": row[1],
+        "attack_type": row[2],
+        "confidence": row[3],
+        "severity": row[4],
+        "status": row[5],
+        "recommendation": row[6],
+        "timestamp": row[7],
+        "block_hash": row[8]
+    }
+    os.makedirs("evidence", exist_ok=True)
+    filename = f"evidence/{device_id}.json"
+    with open(filename, "w") as f:
+        json.dump(evidence, f, indent=4)
+    return send_file(
+        filename,
+        as_attachment=True
+    )
 
 
 # ---------------------------

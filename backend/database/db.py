@@ -229,6 +229,30 @@ def reset_device_status():
 
     conn.commit()
     conn.close()
+
+def fetch_device_incident(device_id):
+    conn = sqlite3.connect(DB_NAME)
+    c = conn.cursor()
+    c.execute("""
+    SELECT
+        case_id,
+        device_id,
+        attack_type,
+        confidence,
+        severity,
+        status,
+        recommendation,
+        timestamp,
+        block_hash
+    FROM incidents
+    WHERE device_id=?
+    ORDER BY id DESC
+    LIMIT 1
+    """, (device_id,))
+    row = c.fetchone()
+    conn.close()
+    return row
+
 def clear_old_logs(max_logs=150):
 
     conn = sqlite3.connect(DB_NAME)
