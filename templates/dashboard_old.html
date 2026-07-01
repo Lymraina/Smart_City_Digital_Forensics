@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart City Digital Forensics Platform</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #ffffff;
+            margin: 0;
+            padding: 20px;
+            color: #111;
+        }
+
+        h1 {
+            color: #1d4ed8;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .card {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background: #e5e7eb;
+        }
+
+        ul {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Smart City Digital Forensics Platform</h1>
+
+<div class="grid">
+
+    <!-- INCIDENT PANEL -->
+    <div class="card">
+        <h2>Latest Incident</h2>
+
+        <p>Case ID: <span id="case">Waiting...</span></p>
+        <p>Device: <span id="device">Waiting...</span></p>
+        <p>Attack: <span id="attack">Waiting...</span></p>
+        <p>Confidence: <span id="confidence">Waiting...</span></p>
+        <p>Severity: <span id="severity">Waiting...</span></p>
+        <p>Status: <span id="status">Waiting...</span></p>
+        <p>Blockchain: <span id="block">Waiting...</span></p>
+        <p>Recommendation: <span id="rec">Waiting...</span></p>
+        <p>Timestamp: <span id="time">Waiting...</span></p>
+    </div>
+
+    <!-- SMART CITY STATUS -->
+    <div class="card">
+        <h2>Smart City Status</h2>
+        <h2>Smart City Devices</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Device</th>
+            <th>Location</th>
+            <th>Status</th>
+            <th>CPU</th>
+            <th>Traffic</th>
+            <th>Risk</th>
+        </tr>
+    </thead>
+
+    <tbody id="devicesTable"></tbody>
+
+</table>
+    </div>
+
+</div>
+
+<!-- TIMELINE -->
+<div class="card" style="margin-top:20px;">
+    <h2>Investigation Timeline</h2>
+    <ul id="timeline"></ul>
+</div>
+
+<!-- LIVE LOGS -->
+<div class="card" style="margin-top:20px;">
+    <h2>Live Attack Logs</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Device</th>
+                <th>Attack</th>
+                <th>Confidence</th>
+                <th>Timestamp</th>
+                <th>Blockchain</th>
+            </tr>
+        </thead>
+        <tbody id="logs"></tbody>
+    </table>
+</div>
+
+<script>
+
+// ---------------- INCIDENT ----------------
+async function loadIncident() {
+    const res = await fetch("/incident");
+    const d = await res.json();
+
+    if (!d || !d.case_id) return;
+
+    document.getElementById("case").innerText = d.case_id;
+    document.getElementById("device").innerText = d.device_id;
+    document.getElementById("attack").innerText = d.attack_type;
+    document.getElementById("confidence").innerText = d.confidence + "%";
+    document.getElementById("severity").innerText = d.severity;
+    document.getElementById("status").innerText = d.status;
+    document.getElementById("block").innerText = d.block_hash;
+    document.getElementById("rec").innerText = d.recommendation;
+    document.getElementById("time").innerText = d.timestamp;
+
+    renderTimeline(d.timeline);
+}
+
+// ---------------- TIMELINE ----------------
+function renderTimeline(timeline) {
+    if (!timeline) return;
+
+    let html = "";
+
+    timeline.forEach(t => {
+        html += `<li>${t.time} → ${t.stage}</li>`;
+    });
+
+    document.getElementById("timeline").innerHTML = html;
+}
+
+// ---------------- LOGS ----------------
+async function loadLogs() {
+    const res = await fetch("/data");
+    const data = await res.json();
+
+    let html = "";
+
+    data.forEach(d => {
+        html += `
+        <tr>
+            <td>${d.device_id}</td>
+            <td>${d.attack_type}</td>
+            <td>${d.confidence}</td>
+            <td>${d.timestamp}</td>
+            <td>${d.block_hash}</td>
+        </tr>`;
+    });
+
+    document.getElementById("logs").innerHTML = html;
+}
+
+// ---------------- AUTO REFRESH ----------------
+function refresh() {
+    loadIncident();
+    loadLogs();
+}
+async function loadDevices(){
+
+    const res = await fetch("/devices");
+
+    const devices = await res.json();
+
+    let html = "";
+
+    devices.forEach(d => {
+
+        html += `
+        <tr>
+            <td>${d.device_id}</td>
+            <td>${d.name}</td>
+            <td>${d.location}</td>
+            <td>${d.status}</td>
+            <td>${d.cpu}%</td>
+            <td>${d.network} pkt/s</td>
+            <td>${d.risk}</td>
+        </tr>
+        `;
+
+    });
+
+    document.getElementById("devicesTable").innerHTML = html;
+
+}
+
+
+setInterval(refresh, 2000);
+function refresh(){
+
+    loadIncident();
+
+    loadLogs();
+
+    loadDevices();
+
+}
+
+</script>
+
+</body>
+</html>

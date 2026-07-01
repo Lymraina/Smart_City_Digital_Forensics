@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Smart City Digital Forensics Platform</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+</head>
+
+<body>
+
+<header>
+<div id="alertBanner" class="alert-banner hidden">
+     ATTACK DETECTED IN SMART CITY NETWORK 
+</div>
+
+<div class="title">
+
+<h1>SMART CITY DIGITAL FORENSICS PLATFORM</h1>
+
+<p>
+Privacy-Preserving Cyber Attack Detection using
+Machine Learning • Federated Learning • Blockchain
+</p>
+
+</div>
+
+</header>
+
+
+<!-- TOP STATS -->
+
+<section class="stats">
+
+<div class="card">
+
+<h2 id="totalDevices">0</h2>
+
+<p>Total Devices</p>
+
+</div>
+
+<div class="card">
+
+<h2 id="activeAlerts">0</h2>
+
+<p>Active Alerts</p>
+
+</div>
+
+<div class="card">
+
+<h2 id="casesToday">0</h2>
+
+<p>Cases Today</p>
+
+</div>
+
+<div class="card">
+
+<h2 id="blockchainCount">0</h2>
+
+<p>Blockchain Records</p>
+
+</div>
+
+</section>
+
+<!-- ATTACK TIMELINE -->
+
+<section class="panel">
+
+<h2>Live Attack Timeline</h2>
+
+<canvas id="attackChart" height="90"></canvas>
+
+</section>
+
+<!-- SYSTEM STATUS -->
+
+<section class="panel">
+
+<h2>System Status</h2>
+
+<div id="systemStatus" class="status normal">
+
+NORMAL OPERATION
+
+</div>
+
+</section>
+
+
+
+<!-- DEVICES -->
+
+<section class="panel">
+
+<h2>Smart City Devices</h2>
+
+<div id="devicesGrid" class="devices">
+
+Loading...
+
+</div>
+
+</section>
+<!-- SMART CITY MAP -->
+
+<section class="panel">
+
+<h2>Smart City Map</h2>
+
+<div id="cityMap" class="city-map">
+
+    <div id="Device_1" class="city-device">
+        📷<br>Traffic Camera
+    </div>
+
+    <div id="Device_2" class="city-device">
+        ⚡<br>Smart Meter
+    </div>
+
+    <div id="Device_3" class="city-device">
+        🏥<br>Healthcare
+    </div>
+
+    <div id="Device_4" class="city-device">
+        🅿<br>Parking
+    </div>
+
+    <div id="Device_5" class="city-device">
+        💡<br>Street Light
+    </div>
+
+</div>
+
+</section>
+
+
+
+<!-- INCIDENT -->
+
+<section class="panel">
+
+<h2>Latest Digital Forensics Incident</h2>
+
+<div id="incident">
+
+Loading...
+
+</div>
+
+</section>
+
+<br>
+
+<a href="/download-report">
+
+<button class="download-btn">
+
+Download Investigation Report
+
+</button>
+
+</a>
+
+
+<!-- LOGS -->
+
+<section class="panel">
+
+<h2>Live Attack Logs</h2>
+<input
+    type="text"
+    id="searchBox"
+    placeholder="🔍 Search Device..."
+    onkeyup="filterLogs()">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>Device</th>
+
+<th>Attack</th>
+
+<th>Confidence</th>
+
+<th>Timestamp</th>
+
+<th>Blockchain</th>
+
+</tr>
+
+</thead>
+
+<tbody id="logs">
+
+</tbody>
+
+</table>
+
+</section>
+
+<div id="devicePopup" class="popup hidden">
+
+<div class="popup-content">
+
+<span class="close-btn" onclick="closePopup()">✖</span>
+
+<h2 id="popupTitle"></h2>
+
+<p id="popupBody"></p>
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+
+
+
+</body>
+
+</html>
